@@ -75,6 +75,20 @@
       min-height: 160px;
     }
 
+    /* Resizable Visual Container */
+    .visual-resizable {
+      resize: both;
+      overflow: hidden;
+      min-height: 110px;
+      min-width: 160px;
+      max-width: 100%;
+    }
+
+    .visual-dropzone:focus {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
     input[type=number]::-webkit-inner-spin-button, 
     input[type=number]::-webkit-outer-spin-button { 
       -webkit-appearance: none; 
@@ -193,7 +207,7 @@
       </div>
     </section>
 
-    <!-- 50/50 SPLIT LAUNCH PAD: TIMER & CURRICULUM STATEMENTS -->
+    <!-- 50/50 SPLIT LAUNCH PAD: TIMER & VISUAL BOARDS -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
       
       <!-- LEFT HALF (1/2): CLASS TIMER -->
@@ -261,37 +275,94 @@
         </div>
       </div>
 
-      <!-- RIGHT HALF (1/2): CURRICULUM STATEMENTS & NOTES -->
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4 resizable-box flex flex-col justify-between">
+      <!-- RIGHT HALF (1/2): INFORMATIONAL VISUAL, "I CAN" VISUAL & CLASS NOTES -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4 flex flex-col justify-between">
         
-        <div class="space-y-1">
-          <label for="classTeksInput" class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-star"></i> Texas TEKS Standards
-          </label>
-          <textarea id="classTeksInput" oninput="saveCurriculumDetails()" rows="2" placeholder="Enter Texas TEKS standards for this unit..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-2xl text-xs text-slate-200 focus:outline-none focus:border-amber-400 placeholder:text-slate-600 transition resize-y"></textarea>
+        <!-- 1. INFORMATIONAL VISUAL -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-image"></i> Informational Visual
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleVisualSize('info')" id="infoSizeBtn" class="text-[11px] px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Toggle Small / Large">
+                <i class="fa-solid fa-up-right-and-down-left-from-center text-[10px]"></i>
+                <span id="infoSizeLabel">Expand</span>
+              </button>
+              <button onclick="document.getElementById('infoFileInput').click()" class="text-[11px] px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-lg border border-slate-700 transition" title="Upload Image File">
+                <i class="fa-solid fa-upload"></i>
+              </button>
+              <button id="clearInfoBtn" onclick="clearVisual('info')" class="hidden text-[11px] px-2 py-0.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 rounded-lg border border-rose-500/30 transition" title="Remove Visual">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="infoFileInput" accept="image/*" onchange="handleVisualFileUpload(event, 'info')" class="hidden" />
+
+          <div 
+            id="infoVisualBox" 
+            tabindex="0"
+            onpaste="handleVisualPaste(event, 'info')"
+            onclick="if(!this.dataset.hasImage) this.focus()"
+            style="height: 120px; width: 100%;"
+            class="visual-dropzone visual-resizable bg-slate-950 border-2 border-dashed border-slate-800 hover:border-amber-400/50 rounded-2xl flex items-center justify-center relative group cursor-pointer transition-colors"
+          >
+            <!-- Empty Placeholder -->
+            <div id="infoPlaceholder" class="text-center p-3 pointer-events-none select-none">
+              <i class="fa-solid fa-paste text-slate-500 text-lg mb-1"></i>
+              <p class="text-xs font-semibold text-slate-300">Click here & press <span class="text-amber-400 font-bold">Ctrl+V</span> to paste image</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Drag bottom-right corner to resize small or big</p>
+            </div>
+
+            <!-- Image Preview -->
+            <img id="infoVisualImg" src="" alt="Informational Visual" class="hidden w-full h-full object-contain rounded-xl select-none" />
+          </div>
         </div>
 
-        <div class="space-y-1">
-          <label for="classICanInput" class="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-bullseye"></i> "I Can" Statements
-          </label>
-          <textarea id="classICanInput" oninput="saveCurriculumDetails()" rows="2" placeholder="e.g. I can identify warm and cool colors..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-2xl text-xs text-slate-200 focus:outline-none focus:border-indigo-500 placeholder:text-slate-600 transition resize-y"></textarea>
+        <!-- 2. "I CAN" VISUAL -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-bullseye"></i> "I Can" Visual
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleVisualSize('ican')" id="icanSizeBtn" class="text-[11px] px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition flex items-center gap-1" title="Toggle Small / Large">
+                <i class="fa-solid fa-up-right-and-down-left-from-center text-[10px]"></i>
+                <span id="icanSizeLabel">Expand</span>
+              </button>
+              <button onclick="document.getElementById('icanFileInput').click()" class="text-[11px] px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-lg border border-slate-700 transition" title="Upload Image File">
+                <i class="fa-solid fa-upload"></i>
+              </button>
+              <button id="clearIcanBtn" onclick="clearVisual('ican')" class="hidden text-[11px] px-2 py-0.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 rounded-lg border border-rose-500/30 transition" title="Remove Visual">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="icanFileInput" accept="image/*" onchange="handleVisualFileUpload(event, 'ican')" class="hidden" />
+
+          <div 
+            id="icanVisualBox" 
+            tabindex="0"
+            onpaste="handleVisualPaste(event, 'ican')"
+            onclick="if(!this.dataset.hasImage) this.focus()"
+            style="height: 120px; width: 100%;"
+            class="visual-dropzone visual-resizable bg-slate-950 border-2 border-dashed border-slate-800 hover:border-indigo-400/50 rounded-2xl flex items-center justify-center relative group cursor-pointer transition-colors"
+          >
+            <!-- Empty Placeholder -->
+            <div id="icanPlaceholder" class="text-center p-3 pointer-events-none select-none">
+              <i class="fa-solid fa-paste text-slate-500 text-lg mb-1"></i>
+              <p class="text-xs font-semibold text-slate-300">Click here & press <span class="text-indigo-400 font-bold">Ctrl+V</span> to paste image</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Drag bottom-right corner to resize small or big</p>
+            </div>
+
+            <!-- Image Preview -->
+            <img id="icanVisualImg" src="" alt="I Can Visual" class="hidden w-full h-full object-contain rounded-xl select-none" />
+          </div>
         </div>
 
-        <div class="space-y-1">
-          <label for="classVocabInput" class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-book-bookmark"></i> Key Vocabulary
-          </label>
-          <textarea id="classVocabInput" oninput="saveCurriculumDetails()" rows="2" placeholder="List vocabulary terms (e.g. Monochromatic, Balance)..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-2xl text-xs text-slate-200 focus:outline-none focus:border-emerald-500 placeholder:text-slate-600 transition resize-y"></textarea>
-        </div>
-
-        <div class="space-y-1">
-          <label for="classMaterialsInput" class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-boxes-packing"></i> Class Materials & Supplies
-          </label>
-          <textarea id="classMaterialsInput" oninput="saveCurriculumDetails()" rows="2" placeholder="List supplies needed for this lesson..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-2xl text-xs text-slate-200 focus:outline-none focus:border-cyan-400 placeholder:text-slate-600 transition resize-y"></textarea>
-        </div>
-
+        <!-- 3. CLASS NOTES & REMINDERS -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
             <label for="classNotesInput" class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
@@ -651,10 +722,8 @@
         'class_default': {
           id: 'class_default',
           name: '1st Period Art',
-          teks: '',
-          iCan: '',
-          vocab: '',
-          materials: '',
+          infoVisual: '',
+          icanVisual: '',
           notes: '',
           rubricScore: { warmup: false, instruction: false, studio: false, cleanup: false, lineup: false, date: new Date().toISOString().split('T')[0] },
           tables: [
@@ -669,6 +738,126 @@
     let draggedSeatInfo = null;
     let pendingConfirmAction = null;
     let selectedDate = new Date().toISOString().split('T')[0];
+    let visualExpandedState = { info: false, ican: false };
+
+    /* VISUAL IMAGE PASTE, UPLOAD & RESIZE HANDLERS */
+    function handleVisualPaste(event, type) {
+      const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          event.preventDefault();
+          const file = items[i].getAsFile();
+          processVisualImageFile(file, type);
+          return;
+        }
+      }
+    }
+
+    function handleVisualFileUpload(event, type) {
+      const file = event.target.files[0];
+      if (file) {
+        processVisualImageFile(file, type);
+      }
+      event.target.value = '';
+    }
+
+    function processVisualImageFile(file, type) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Compress image slightly to stay comfortably within localStorage limits
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 1200;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width > height) {
+              height *= MAX_DIM / width;
+              width = MAX_DIM;
+            } else {
+              width *= MAX_DIM / height;
+              height = MAX_DIM;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const currentClass = getActiveClass();
+          if (currentClass) {
+            if (type === 'info') currentClass.infoVisual = compressedDataUrl;
+            if (type === 'ican') currentClass.icanVisual = compressedDataUrl;
+            saveData();
+            renderVisualBoxes();
+            playSound('ding');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleVisualSize(type) {
+      visualExpandedState[type] = !visualExpandedState[type];
+      const box = document.getElementById(type === 'info' ? 'infoVisualBox' : 'icanVisualBox');
+      const label = document.getElementById(type === 'info' ? 'infoSizeLabel' : 'icanSizeLabel');
+
+      if (visualExpandedState[type]) {
+        box.style.height = '340px';
+        box.style.width = '100%';
+        label.textContent = 'Shrink';
+      } else {
+        box.style.height = '120px';
+        box.style.width = '100%';
+        label.textContent = 'Expand';
+      }
+    }
+
+    function clearVisual(type) {
+      const currentClass = getActiveClass();
+      if (!currentClass) return;
+      if (type === 'info') currentClass.infoVisual = '';
+      if (type === 'ican') currentClass.icanVisual = '';
+      saveData();
+      renderVisualBoxes();
+      playSound('dong');
+    }
+
+    function renderVisualBoxes() {
+      const currentClass = getActiveClass();
+      if (!currentClass) return;
+
+      ['info', 'ican'].forEach(type => {
+        const dataUrl = type === 'info' ? currentClass.infoVisual : currentClass.icanVisual;
+        const box = document.getElementById(type === 'info' ? 'infoVisualBox' : 'icanVisualBox');
+        const img = document.getElementById(type === 'info' ? 'infoVisualImg' : 'icanVisualImg');
+        const placeholder = document.getElementById(type === 'info' ? 'infoPlaceholder' : 'icanPlaceholder');
+        const clearBtn = document.getElementById(type === 'info' ? 'clearInfoBtn' : 'clearIcanBtn');
+
+        if (dataUrl && dataUrl.length > 0) {
+          img.src = dataUrl;
+          img.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          clearBtn.classList.remove('hidden');
+          box.classList.remove('border-dashed');
+          box.classList.add('border-solid');
+          box.dataset.hasImage = 'true';
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          clearBtn.classList.add('hidden');
+          box.classList.add('border-dashed');
+          box.classList.remove('border-solid');
+          delete box.dataset.hasImage;
+        }
+      });
+    }
 
     /* TIMER */
     let timerInterval = null;
@@ -791,11 +980,22 @@
       const btnText = document.getElementById('submitBtnText');
       if (btnText) btnText.textContent = "Submitting...";
 
+      const activeClass = getActiveClass();
+      const sanitizedClass = {
+        ...activeClass,
+        teks: activeClass.infoVisual ? "Informational Visual Attached" : "",
+        iCan: activeClass.icanVisual ? "I Can Visual Attached" : "",
+        vocab: "",
+        materials: "",
+        infoVisual: undefined,
+        icanVisual: undefined
+      };
+
       const payload = {
         activeClassId: appData.activeClassId,
         selectedDate: selectedDate,
         classes: {
-          [appData.activeClassId]: getActiveClass()
+          [appData.activeClassId]: sanitizedClass
         }
       };
 
@@ -827,7 +1027,7 @@
       }
       if (!appData) appData = JSON.parse(JSON.stringify(DEFAULT_APP_STATE));
       validateAndSanitizeState();
-      saveData(false);
+      saveData();
     }
 
     function validateAndSanitizeState() {
@@ -840,10 +1040,8 @@
 
       const today = new Date().toISOString().split('T')[0];
       Object.values(appData.classes).forEach(cls => {
-        if (cls.teks === undefined) cls.teks = '';
-        if (cls.iCan === undefined) cls.iCan = '';
-        if (cls.vocab === undefined) cls.vocab = '';
-        if (cls.materials === undefined) cls.materials = '';
+        if (cls.infoVisual === undefined) cls.infoVisual = '';
+        if (cls.icanVisual === undefined) cls.icanVisual = '';
         if (cls.notes === undefined) cls.notes = '';
         if (!cls.tables || !Array.isArray(cls.tables)) cls.tables = [];
 
@@ -866,7 +1064,12 @@
     }
 
     function saveData() {
-      try { localStorage.setItem(PRIMARY_STORAGE_KEY, JSON.stringify(appData)); } catch (e) { console.error("Failed to save state:", e); }
+      try { 
+        localStorage.setItem(PRIMARY_STORAGE_KEY, JSON.stringify(appData)); 
+      } catch (e) { 
+        console.error("Failed to save state:", e);
+        alert("Storage limit reached! Try removing or using smaller pasted images.");
+      }
     }
 
     function getActiveClass() {
@@ -877,13 +1080,7 @@
     function saveCurriculumDetails() {
       const currentClass = getActiveClass();
       if (!currentClass) return;
-
-      currentClass.teks = document.getElementById('classTeksInput').value;
-      currentClass.iCan = document.getElementById('classICanInput').value;
-      currentClass.vocab = document.getElementById('classVocabInput').value;
-      currentClass.materials = document.getElementById('classMaterialsInput').value;
       currentClass.notes = document.getElementById('classNotesInput').value;
-
       saveData();
     }
 
@@ -917,6 +1114,7 @@
       renderDateBadge();
       renderClassRubric();
       renderCurriculumDetails();
+      renderVisualBoxes();
       renderTablesGrid();
       updateInactiveToggleButton();
       updateTimerDisplay();
@@ -966,10 +1164,6 @@
     function renderCurriculumDetails() {
       const currentClass = getActiveClass();
       if (!currentClass) return;
-      document.getElementById('classTeksInput').value = currentClass.teks || '';
-      document.getElementById('classICanInput').value = currentClass.iCan || '';
-      document.getElementById('classVocabInput').value = currentClass.vocab || '';
-      document.getElementById('classMaterialsInput').value = currentClass.materials || '';
       document.getElementById('classNotesInput').value = currentClass.notes || '';
     }
 
@@ -1565,7 +1759,7 @@
 
       const id = 'class_' + Date.now();
       appData.classes[id] = {
-        id: id, name: name, teks: '', iCan: '', vocab: '', materials: '', notes: '',
+        id: id, name: name, infoVisual: '', icanVisual: '', notes: '',
         rubricScore: { warmup: false, instruction: false, studio: false, cleanup: false, lineup: false, date: new Date().toISOString().split('T')[0] },
         tables: []
       };
