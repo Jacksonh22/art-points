@@ -108,7 +108,7 @@
   <canvas id="confettiCanvas"></canvas>
 
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1440px] mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Logo & Title -->
       <div class="flex items-center gap-3">
@@ -172,7 +172,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 flex flex-col gap-6">
+  <main class="max-w-[1440px] mx-auto w-full px-4 py-6 flex-1 flex flex-col gap-6">
 
     <!-- TOP DATE OPTION BAR -->
     <section class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -398,7 +398,7 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3" id="rubricButtonsContainer"></div>
     </section>
 
-    <!-- TABLES & SEATING GRID DISPLAY -->
+    <!-- TABLES & SEATING GRID DISPLAY (3 TABLES PER ROW) -->
     <section class="space-y-4">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div>
@@ -426,7 +426,7 @@
         </div>
       </div>
 
-      <div id="tablesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      <div id="tablesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
     </section>
 
   </main>
@@ -1247,7 +1247,7 @@
       currentClass.tables.forEach(table => {
         const colorStyle = COLOR_CLASSES[table.color] || COLOR_CLASSES.blue;
         const tableCard = document.createElement('div');
-        tableCard.className = `bg-slate-50 border-2 ${colorStyle.border} rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-4 transition-all resizable-box`;
+        tableCard.className = `bg-slate-50 border-2 ${colorStyle.border} rounded-3xl p-4 shadow-sm flex flex-col justify-between space-y-3.5 transition-all resizable-box`;
 
         let seatsHtml = '';
         const visibleStudents = table.students.filter(s => appData.showInactiveStudents || s.status !== 'inactive');
@@ -1267,21 +1267,21 @@
                 ondragover="handleSeatDragOver(event)"
                 ondragleave="handleSeatDragLeave(event)"
                 ondrop="handleSeatDrop(event, '${table.id}', ${seatNum})"
-                class="flex items-center justify-between gap-2 p-2.5 rounded-2xl transition border cursor-grab active:cursor-grabbing ${isInactive ? 'bg-slate-100 border-amber-300 opacity-60' : (isAbsent ? 'bg-slate-100 border-slate-200 opacity-65' : 'bg-white border-slate-200 hover:border-indigo-400 shadow-2xs')}"
+                class="flex items-center justify-between gap-1.5 p-2 rounded-2xl transition border cursor-grab active:cursor-grabbing ${isInactive ? 'bg-slate-100 border-amber-300 opacity-60' : (isAbsent ? 'bg-slate-100 border-slate-200 opacity-65' : 'bg-white border-slate-200 hover:border-indigo-400 shadow-2xs')}"
               >
                 <div class="flex items-center gap-1.5 min-w-0 flex-1 pr-1">
                   <span class="text-slate-400 hover:text-slate-600 text-xs px-0.5 shrink-0"><i class="fa-solid fa-grip-vertical"></i></span>
-                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">Seat ${seatNum}</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">S${seatNum}</span>
 
                   ${isInactive ? `
-                    <button onclick="toggleStudentStatus('${table.id}', '${student.id}')" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 shrink-0">INACTIVE</button>
+                    <button onclick="toggleStudentStatus('${table.id}', '${student.id}')" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 shrink-0">INACT</button>
                   ` : `
                     <button onclick="toggleAttendance('${table.id}', '${student.id}')" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded transition shrink-0 ${isAbsent ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'}">
-                      ${isAbsent ? 'ABSENT' : 'PRESENT'}
+                      ${isAbsent ? 'ABS' : 'PRES'}
                     </button>
                   `}
 
-                  <span class="font-bold text-sm leading-snug break-words flex-1 ${isAbsent || isInactive ? 'line-through text-slate-400' : 'text-slate-900'}">
+                  <span class="font-bold text-xs sm:text-sm leading-snug break-words flex-1 ${isAbsent || isInactive ? 'line-through text-slate-400' : 'text-slate-900'}">
                     ${escapeHtml(student.name)}
                   </span>
                   ${hasComment ? `<span class="text-amber-500 text-xs shrink-0 cursor-pointer" title="Note: ${escapeHtml(student.comment)}"><i class="fa-solid fa-comment"></i></span>` : ''}
@@ -1289,9 +1289,9 @@
 
                 <div class="flex items-center gap-1 shrink-0">
                   <button ${isAbsent || isInactive ? 'disabled' : ''} onclick="addStudentPoint('${table.id}', '${student.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center disabled:opacity-30">-</button>
-                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 min-w-[26px] text-center">${student.points || 0}</span>
+                  <span class="text-xs font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 min-w-[24px] text-center">${student.points || 0}</span>
                   <button ${isAbsent || isInactive ? 'disabled' : ''} onclick="addStudentPoint('${table.id}', '${student.id}', 1)" class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center hover:bg-indigo-700 disabled:opacity-30">+</button>
-                  <button onclick="openEditStudentModal('${table.id}', '${student.id}')" class="text-slate-400 hover:text-amber-600 p-1 text-xs ml-1"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="openEditStudentModal('${table.id}', '${student.id}')" class="text-slate-400 hover:text-amber-600 p-1 text-xs ml-0.5"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
             `;
@@ -1301,13 +1301,13 @@
                 ondragover="handleSeatDragOver(event)"
                 ondragleave="handleSeatDragLeave(event)"
                 ondrop="handleSeatDrop(event, '${table.id}', ${seatNum})"
-                class="p-2.5 rounded-2xl border border-dashed border-slate-300 bg-white/60 text-slate-400 flex items-center justify-between text-xs transition hover:border-slate-400"
+                class="p-2 rounded-2xl border border-dashed border-slate-300 bg-white/60 text-slate-400 flex items-center justify-between text-xs transition hover:border-slate-400"
               >
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200 shrink-0">Seat ${seatNum}</span>
                   <span class="italic text-xs text-slate-400">Empty Seat</span>
                 </div>
-                <button onclick="openAddStudentModal('${table.id}', ${seatNum})" class="text-[11px] text-indigo-600 hover:text-indigo-700 font-bold px-2.5 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">+ Seat</button>
+                <button onclick="openAddStudentModal('${table.id}', ${seatNum})" class="text-[11px] text-indigo-600 hover:text-indigo-700 font-bold px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">+ Seat</button>
               </div>
             `;
           }
@@ -1327,32 +1327,32 @@
             </div>
 
             <div class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-2.5 shadow-2xs">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <i class="fa-solid fa-trophy text-amber-500 text-xs"></i>
-                <span class="text-xs font-bold text-slate-700">Group Points</span>
+                <span class="text-xs font-bold text-slate-700">Group</span>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <button onclick="addTablePoints('${table.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-slate-200">-</button>
-                <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300">${table.dailyPoints || 0} pts</span>
-                <button onclick="addTablePoints('${table.id}', 1)" class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center hover:bg-amber-400">+1 Table</button>
+                <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg border border-amber-300">${table.dailyPoints || 0} pts</span>
+                <button onclick="addTablePoints('${table.id}', 1)" class="px-2 h-6 rounded-lg bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center hover:bg-amber-400">+1</button>
               </div>
             </div>
           </div>
 
           <div class="space-y-2 flex-1">
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1">
-              <span>Seating Chart (${visibleStudents.length} Students)</span>
-              <button onclick="distributeTablePointsToPresent('${table.id}')" class="text-amber-800 hover:text-amber-900 font-bold normal-case flex items-center gap-1 text-[11px] bg-amber-100 hover:bg-amber-200 px-2.5 py-0.5 rounded-lg border border-amber-300 transition">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i> +1 All Active
+              <span>Seats (${visibleStudents.length})</span>
+              <button onclick="distributeTablePointsToPresent('${table.id}')" class="text-amber-800 hover:text-amber-900 font-bold normal-case flex items-center gap-1 text-[11px] bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-lg border border-amber-300 transition">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i> +1 Active
               </button>
             </div>
             
             <div class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5">${seatsHtml}</div>
           </div>
 
-          <button onclick="openAddStudentModal('${table.id}')" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+          <button onclick="openAddStudentModal('${table.id}')" class="w-full py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
             <i class="fa-solid fa-user-plus text-indigo-600"></i>
-            <span>Add Student to Table</span>
+            <span>Add Student</span>
           </button>
         `;
 
